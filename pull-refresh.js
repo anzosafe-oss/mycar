@@ -1,4 +1,4 @@
-/* Keep the header stationary and refresh dashboard data without navigation. */
+/* Install available updates or refresh data while keeping the header stationary. */
 (()=>{
 'use strict';
 const header=document.querySelector('header');
@@ -27,7 +27,7 @@ function nestedScroller(target){for(let el=target;el&&el!==document.body;el=el.p
 document.addEventListener('touchstart',event=>{
  reset();
  if(blocked()||!atTop()||event.touches.length!==1||(window.visualViewport?.scale||1)>1)return;
- if(event.target.closest?.('header,button,a,label,input,textarea,select,dialog,form,[contenteditable="true"]')||nestedScroller(event.target))return;
+ if(event.target.closest?.('button,a,label,input,textarea,select,dialog,form,[contenteditable="true"]')||nestedScroller(event.target))return;
  const touch=event.touches[0];start={x:touch.clientX,y:touch.clientY};
 },{passive:true});
 document.addEventListener('touchmove',event=>{
@@ -46,7 +46,15 @@ document.addEventListener('touchend',async event=>{
  reset();if(!run)return;
  refreshing=true;show('loading','Se actualizează…');
  try{
-  const id=user.id;await load();if(user?.id!==id)throw Error('Sesiune schimbată');render();window.MyCarUpdates?.check();
+  const id=user.id;
+  const updates=window.MyCarUpdates;
+  if(await updates?.check(true)){
+    if(user?.id!==id)throw Error('Sesiune schimbată');
+    show('loading','Se instalează versiunea nouă…');
+    if(await updates.install())return;
+  }
+  if(user?.id!==id||busy||passwordSetup||document.querySelector('dialog[open]')||updates?.dirty())return;
+  await load();if(user?.id!==id)throw Error('Sesiune schimbată');render();
   show('done',user?'Date actualizate':'Actualizarea nu a reușit');
  }catch{show('done','Actualizarea nu a reușit');}
  finally{refreshing=false;hideTimer=setTimeout(reset,1400);}

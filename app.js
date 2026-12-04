@@ -45,7 +45,7 @@ function vehicleNotes(){
     + (notes.length?notes.map((note,index)=>card(`
       <h3>${safe(note.title)}</h3>
       <p class="vehicle-notes-text">${safe(note.text)}</p>
-      <div class="form-actions">
+      <div class="form-actions vehicle-note-actions">
         <button type="button" class="secondary-button" data-edit-note="${index}" aria-label="Modifică: ${safe(note.title)}">Modifică</button>
         <button type="button" class="danger-button" data-delete-note="${index}" aria-label="Șterge: ${safe(note.title)}">Șterge</button>
       </div>`)).join('')

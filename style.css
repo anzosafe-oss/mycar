@@ -349,3 +349,4 @@ html:has(#nav:not(:empty)){scroll-padding-bottom:var(--mycar-nav-height)}
 #nav button{min-height:56px;padding:5px 2px;gap:4px;background:transparent}
 #nav button.active{background:var(--panel)}
 .vehicle-notes-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:0 0 16px}
+.form-actions.vehicle-note-actions{gap:8px;flex-wrap:wrap}
