@@ -121,6 +121,46 @@ window.MyCarGlass=(()=>{
    syncTheme(value);
    document.querySelectorAll('.theme-toggle').forEach(input=>{input.onchange=()=>change(input.checked?'light':'dark')});
  }
+ // The selector remains independent of application data and retains native radio/button semantics.
+ const choiceStates=new Map();
+ let choiceFrame=0;
+ const scheduleChoices=()=>{if(!choiceFrame)choiceFrame=requestAnimationFrame(()=>{choiceFrame=0;syncChoices()})};
+ const choiceResize=typeof ResizeObserver==='function'?new ResizeObserver(scheduleChoices):null;
+ function choiceGroups(){
+   return [...document.querySelectorAll('.event-type-options,.filters,.day-options,.fuel-options')].map(host=>{
+     let key,active;
+     if(host.matches('.event-type-options')){key='event-type';active=host.querySelector('input:checked')?.parentElement}
+     else if(host.matches('.filters')){key='history-filter';active=host.querySelector('button.active')}
+     else if(host.matches('.day-options')){key='reminder-days';active=host.querySelector('button.active')}
+     else if(host.querySelector('[data-grade]')){key='fuel-grade';active=host.querySelector('[data-grade][aria-pressed="true"]')}
+     else if(host.querySelector('[data-refuel-fuel]')){key='refuel-fuel';active=host.querySelector('[data-refuel-fuel][aria-pressed="true"]')}
+     return key?{host,key,active}:null
+   }).filter(Boolean)
+ }
+ function choiceGeometry(item){return [item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight]}
+ function setChoiceGeometry(pill,geometry){['x','y','w','h'].forEach((key,i)=>pill.style.setProperty('--choice-'+key,geometry[i]+'px'))}
+ function syncChoices(){
+   const groups=choiceGroups(),present=new Set(groups.map(g=>g.key));
+   for(const [key,state] of choiceStates)if(!present.has(key)){choiceResize?.unobserve(state.host);choiceStates.delete(key)}
+   for(const {host,key,active} of groups){
+     if(!active||!host.clientWidth)continue;
+     host.classList.add('glass-choice-group');
+     const geometry=choiceGeometry(active),previous=choiceStates.get(key);
+     let pill=host.querySelector(':scope > .glass-choice-pill');
+     if(!pill){
+       pill=document.createElement('span');pill.className='glass-choice-pill';pill.setAttribute('aria-hidden','true');
+       host.prepend(pill);
+       // Preserve the last position when a normal application render replaces the group.
+       setChoiceGeometry(pill,previous?.geometry||geometry);void pill.offsetWidth;
+       pill.classList.add('ready');if(previous?.host!==host){if(previous)choiceResize?.unobserve(previous.host);choiceResize?.observe(host)}
+     }
+     setChoiceGeometry(pill,geometry);choiceStates.set(key,{host,geometry});
+   }
+ }
+ const choiceObserver=new MutationObserver(scheduleChoices);
+ for(const root of [document.querySelector('#content'),document.querySelector('#documentDialog')])if(root)choiceObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','hidden']});
+ document.addEventListener('change',e=>{if(e.target.matches('input[name="type"]'))scheduleChoices()});
+ window.addEventListener('resize',scheduleChoices,{passive:true});
  function sync(){position(nav);position(cars)}
  window.addEventListener('resize',sync,{passive:true});
  if('ResizeObserver' in window){const ro=new ResizeObserver(sync);ro.observe(nav);ro.observe(cars)}
