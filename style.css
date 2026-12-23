@@ -468,3 +468,41 @@ html #car.car-switch button.active,html[data-theme="light"] #car.car-switch butt
 @media(min-width:701px){.app>.context .car-switch{max-width:500px;margin:auto}.app>.context{justify-content:center}}
 @media(max-width:700px){.app>#nav{margin:0}#car.car-switch button{font-size:13px;padding:8px 10px}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}
 @media(prefers-reduced-motion:reduce){.glass-selection{transition:none!important}}
+
+/* Shared button language — standalone actions and independently animated selections. */
+:root{--action-fill:linear-gradient(160deg,#ffffff12,#ffffff06);--action-rim:var(--glass-rim);--danger-fill:linear-gradient(155deg,#a9544933,#61281f1f);--danger-rim:#d483786b;--danger-text:#ffb5ab}
+:root[data-theme="light"]{--action-fill:linear-gradient(160deg,#ffffffaa,#e0e5db88);--danger-fill:linear-gradient(155deg,#fff1ed,#ead3cd90);--danger-rim:#b96b63a6;--danger-text:#922f25}
+/* Use the same pill shape and surface for all actual action controls. */
+:root :is(.primary,.secondary-button,.danger-button,.document-edit,.menu-trigger,#cancelFuel,#cancelDocument,#cancelDelete,#cancelSetup,#setVehicleFuel,#account button,.fuel-options button,.day-options button,.filters button,.widget-move button){
+  border-radius:999px;touch-action:manipulation;transition:background .19s ease,border-color .19s ease,color .19s ease,box-shadow .19s ease,transform .15s ease;
+}
+:root :is(.secondary-button,.document-edit,.menu-trigger,#cancelFuel,#cancelDocument,#cancelDelete,#cancelSetup,#setVehicleFuel,#account button,.widget-move button),
+:root[data-theme="light"] :is(.secondary-button,.document-edit,.menu-trigger,#cancelFuel,#cancelDocument,#cancelDelete,#cancelSetup,#setVehicleFuel,#account button,.widget-move button){
+  background:var(--action-fill);border:1px solid var(--action-rim);color:var(--glass-text);box-shadow:inset 0 1px 1px #ffffff18;
+}
+:root .primary,:root[data-theme="light"] .primary{background:var(--glass-highlight);border:1px solid var(--glass-highlight-rim);color:var(--glass-active);box-shadow:inset 0 1px 1px #ffffff30;font-weight:600}
+:root .document-edit,:root[data-theme="light"] .document-edit{background:var(--glass-highlight);border-color:var(--glass-highlight-rim);color:var(--glass-accent)}
+:root .danger-button,:root[data-theme="light"] .danger-button{background:var(--danger-fill);border:1px solid var(--danger-rim);color:var(--danger-text);box-shadow:inset 0 1px 1px #ffffff14}
+:root .danger-button:hover,:root[data-theme="light"] .danger-button:hover{background:var(--danger-fill);border-color:var(--danger-text)}
+:root :is(.primary,.secondary-button,.document-edit,.menu-trigger,#cancelFuel,#cancelDelete,#cancelDocument,#cancelSetup,#setVehicleFuel,#account button,.widget-move button):hover:not(:disabled){border-color:var(--glass-accent)}
+:root :is(.primary,.secondary-button,.danger-button,.document-edit,.menu-trigger,#cancelFuel,#cancelDocument,#cancelDelete,#cancelSetup,#setVehicleFuel,#account button,.fuel-options button,.day-options button,.filters button,.widget-move button):active:not(:disabled){transform:scale(.97)}
+:root .account-dropdown button{border-radius:999px;transition:background .175s ease,color .175s ease,transform .15s ease}
+:root .account-dropdown button:active{transform:scale(.97)}
+/* Multi-choice fuel picker: independent highlights, never a single moving pill. */
+:root :is(.fuel-options button,.day-options button,.filters button),:root[data-theme="light"] :is(.fuel-options button,.day-options button,.filters button){background:transparent;border-color:var(--glass-rim);color:var(--glass-text)}
+:root :is(.fuel-options button[aria-pressed="true"],.day-options button.active,.filters button.active),:root[data-theme="light"] :is(.fuel-options button[aria-pressed="true"],.day-options button.active,.filters button.active){background:var(--glass-highlight);border-color:var(--glass-highlight-rim);color:var(--glass-accent)}
+:root #pushEnable.is-active{background:var(--glass-highlight);border-color:var(--glass-highlight-rim);color:var(--glass-accent)}
+/* Only the highlight travels; no background strip. */
+.glass-choice-group{position:relative;isolation:isolate;background:none;border:0;box-shadow:none;padding:0}
+.glass-choice-group>button,.glass-choice-group>.event-type-option{position:relative;z-index:1}
+.glass-choice-group>.event-type-option{flex-shrink:0}
+.glass-choice-group .event-type-option span{position:relative;white-space:nowrap;transition:color .175s ease,border-color .175s ease}
+:root .glass-choice-group :is(button.active,button[aria-pressed="true"],.event-type-option input:checked+span),:root[data-theme="light"] .glass-choice-group :is(button.active,button[aria-pressed="true"],.event-type-option input:checked+span){background:transparent;border-color:transparent;color:var(--glass-accent);font-weight:400;box-shadow:none}
+:root .event-type-option span,:root[data-theme="light"] .event-type-option span{border-radius:999px;border-color:var(--glass-rim);color:var(--glass-text)}
+:root .glass-choice-group .event-type-option input:checked+span,:root[data-theme="light"] .glass-choice-group .event-type-option input:checked+span{border-color:transparent;color:var(--glass-accent)}
+.glass-choice-pill{position:absolute;top:0;left:0;z-index:0;pointer-events:none;border:1px solid var(--glass-highlight-rim);border-radius:999px;background:var(--glass-highlight);box-shadow:inset 0 1px 1px #ffffff36;transform:translate(var(--choice-x,0px),var(--choice-y,0px));width:var(--choice-w,0px);height:var(--choice-h,0px);transition:transform 275ms cubic-bezier(.22,.76,.25,1),width 275ms cubic-bezier(.22,.76,.25,1),height 275ms cubic-bezier(.22,.76,.25,1)}
+.glass-choice-pill:not(.ready){transition:none}
+.glass-choice-pill[hidden]{display:none}
+html .app>#nav button,html[data-theme="light"] .app>#nav button,.app>#nav .glass-selection{border-radius:999px}
+@media(max-width:360px){.event-type-options{gap:6px}.event-type-option span{padding:10px 11px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.glass-choice-pill,.glass-choice-group button,.event-type-option span,button{transition:none!important}}
