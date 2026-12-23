@@ -1,6 +1,6 @@
 /* MyCar glass navigation and accessible Light/Dark switch. */
 window.MyCarGlass=(()=>{
- const nav=document.querySelector('#nav'),cars=document.querySelector('#car'),header=document.querySelector('#themeHeader');
+ const nav=document.querySelector('#nav'),cars=document.querySelector('#car');
  const keys=new WeakMap();
  function themeMarkup(id){
    return `<span class="theme-mode" aria-hidden="true">Dark</span><div class="theme-switch">
@@ -118,14 +118,11 @@ window.MyCarGlass=(()=>{
    document.querySelectorAll('.theme-mode').forEach(label=>{label.textContent=light?'Light':'Dark'});
  }
  function bindTheme(value,change){
-   header.hidden=false;
-   if(!header.firstElementChild)header.innerHTML=themeMarkup('header-theme-toggle');
    syncTheme(value);
    document.querySelectorAll('.theme-toggle').forEach(input=>{input.onchange=()=>change(input.checked?'light':'dark')});
  }
- function hideTheme(){header.hidden=true}
  function sync(){position(nav);position(cars)}
  window.addEventListener('resize',sync,{passive:true});
  if('ResizeObserver' in window){const ro=new ResizeObserver(sync);ro.observe(nav);ro.observe(cars)}
- return {themeMarkup,paintNav:(key,html,value)=>paint(nav,key,html,value,'data-go'),paintCars:(key,html,value)=>paint(cars,key,html,value,'data-car'),sync,syncTheme,bindTheme,hideTheme};
+ return {themeMarkup,paintNav:(key,html,value)=>paint(nav,key,html,value,'data-go'),paintCars:(key,html,value)=>paint(cars,key,html,value,'data-car'),sync,syncTheme,bindTheme};
 })();
