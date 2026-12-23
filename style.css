@@ -350,3 +350,125 @@ html:has(#nav:not(:empty)){scroll-padding-bottom:var(--mycar-nav-height)}
 #nav button.active{background:var(--panel)}
 .vehicle-notes-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:0 0 16px}
 .form-actions.vehicle-note-actions{gap:8px;flex-wrap:wrap}
+
+
+/* MyCar v1.18.0 — Glass navigation and vehicle switcher */
+html{--glass-fill:linear-gradient(168deg,#66745b9c 0%,#353b30a8 50%,#20251de8 100%);--glass-solid:#292f25;--glass-rim:#d4efbc66;--glass-shadow:#000a;--glass-text:#d9e2d4;--glass-active:#f5fff0;--glass-highlight:linear-gradient(160deg,#c7f79a55,#81a75a29 78%);--glass-highlight-rim:#d6ffb66b;--glass-accent:#a8f552;--dock-offset:max(11px,env(safe-area-inset-bottom,0px));--mycar-nav-height:calc(68px + var(--dock-offset))}
+html[data-theme="light"]{--glass-fill:linear-gradient(168deg,#fcfff3cf,#e6eedfae 53%,#dce7d4e5);--glass-solid:#e6ecdf;--glass-rim:#7c927b80;--glass-shadow:#233d2533;--glass-text:#344b2e;--glass-active:#23351a;--glass-highlight:linear-gradient(160deg,#d4e8b3,#b9d1a1bd 80%);--glass-highlight-rim:#7593548c;--glass-accent:#4e861e}
+.app>#nav,#car.car-switch{background:var(--glass-solid);border:1px solid var(--glass-rim);box-shadow:inset 0 1px 1px #ffffff38,inset 0 -1px 2px #ffffff14,0 10px 32px var(--glass-shadow);-webkit-tap-highlight-color:transparent;isolation:isolate}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.app>#nav,#car.car-switch{background:var(--glass-fill);-webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%)}}
+.app>#nav{position:fixed;left:50%;right:auto;bottom:var(--dock-offset);transform:translateX(-50%);width:min(500px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));margin:0;padding:5px;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:29px;z-index:75}
+.glass-selection{position:absolute;pointer-events:none;top:5px;bottom:5px;left:5px;border:1px solid var(--glass-highlight-rim);border-radius:23px;background:var(--glass-highlight);box-shadow:inset 0 1px 1px #ffffff36;transition:transform 275ms cubic-bezier(.22,.76,.25,1),width 275ms cubic-bezier(.22,.76,.25,1);z-index:0}
+.glass-selection{width:var(--selection-width,0px);transform:translateX(var(--selection-x,0px))}.glass-selection[hidden]{display:none}.glass-selection:not(.ready){transition:none}
+html .app>#nav button,html[data-theme="light"] .app>#nav button{position:relative;z-index:1;min-width:0;min-height:56px;padding:4px 1px;gap:5px;border:0;border-radius:23px;background:transparent;color:var(--glass-text);font-size:clamp(10px,2.9vw,12px);font-weight:550;white-space:nowrap;touch-action:manipulation;transition:color .175s ease}
+html .app>#nav button.active,html[data-theme="light"] .app>#nav button.active{background:transparent;color:var(--glass-active);font-weight:700}
+#nav button svg{width:23px;height:23px}
+#nav button.active svg,#car button.active svg{color:var(--glass-accent)}
+#car.car-switch{position:relative;display:flex;gap:0;padding:5px;border-radius:26px;min-height:52px;overflow:auto;scrollbar-width:none}
+#car .glass-selection{border-radius:20px}
+html #car.car-switch button,html[data-theme="light"] #car.car-switch button{position:relative;z-index:1;flex:1 0 auto;justify-content:center;min-height:40px;padding:9px 13px;border:0;border-radius:21px;color:var(--glass-text);background:transparent;font-size:14px;touch-action:manipulation;transition:color .175s ease}
+html #car.car-switch button.active,html[data-theme="light"] #car.car-switch button.active{background:transparent;color:var(--glass-active);font-weight:700}
+#car button:focus-visible,#nav button:focus-visible{outline:2px solid var(--glass-accent);outline-offset:-3px}
+#car button svg{width:20px;height:20px}
+@property --daylight {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+.theme-switch {
+  --daylight: 0;
+  --thumb-size: 34px;
+  --switch-gap: 3px;
+  --switch-radius: 17px;
+  position: relative; flex: none; display: grid; place-items: center;
+  min-height: 44px;
+  transition: --daylight 550ms cubic-bezier(.42, 0, .28, 1);
+}
+:root[data-theme="light"] .theme-switch { --daylight: 1; }
+.theme-toggle {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation;
+}
+.switch-track {
+  position: relative; isolation: isolate; display: block;
+  width: calc(2 * var(--thumb-size) + 2 * var(--switch-gap));
+  height: calc(var(--thumb-size) + 2 * var(--switch-gap));
+  border-radius: calc(var(--switch-radius) + var(--switch-gap));
+  background: linear-gradient(168deg, #102018, #1d3126);
+  box-shadow: inset 0 1px 5px #06120bba, inset 0 0 0 1px #b7d5be42;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.switch-track::before, .switch-thumb::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  opacity: var(--daylight); pointer-events: none;
+}
+.switch-track::before {
+  background: linear-gradient(168deg, #dce8d9, #edf5e6);
+  border: 1px solid #798f7d;
+  box-shadow: inset 0 1px 4px #285d3b24;
+}
+.theme-toggle:focus-visible + .switch-track { outline: 2px solid var(--green); outline-offset: 3px; }
+.switch-thumb {
+  position: absolute; inset-block-start: var(--switch-gap); inset-inline-start: var(--switch-gap);
+  display: grid; place-items: center; width: var(--thumb-size); height: var(--thumb-size);
+  border-radius: var(--switch-radius); background: linear-gradient(151deg, #496752, #233c2f 76%);
+  box-shadow: inset 0 1px 1px #eaffea45, 0 3px 6px #0a160d57;
+  transform: translateX(calc(var(--thumb-size) * var(--daylight)));
+}
+.switch-thumb::before {
+  background: linear-gradient(150deg, #f8fff0, #bed8b1 95%);
+  box-shadow: inset 0 1px 2px #fff, 0 3px 7px #285d3b29;
+}
+.switch-shine {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.switch-shine.night {
+  opacity: calc(1 - var(--daylight));
+  background: radial-gradient(ellipse at 9% 85%, #99d3a344, transparent 66%);
+  box-shadow: inset 1px -1px 2px #c7efa6a1, -2px 2px 6px #b1ed9d3d;
+}
+.switch-shine.day {
+  opacity: var(--daylight);
+  background: radial-gradient(ellipse at 88% 32%, #fff8cc85, transparent 58%);
+  box-shadow: inset -1px 1px 2px #fff8d8, 2px 0 6px #dcebc360;
+}
+.switch-icon {
+  --scatter: 0;
+  position: relative; color: var(--glass-accent); transform: scale(.55);
+  pointer-events: none; transition: color 250ms ease;
+}
+@supports (opacity: sin(45deg)) {
+  .switch-icon { --scatter: sin(calc(180deg * var(--daylight))); }
+}
+/* Each dot moves from its moon position to its sun position. */
+.switch-icon i {
+  position: absolute; inset: 0 auto auto 0; width: 2.2px; height: 2.2px;
+  border-radius: .45px; background: currentColor;
+  transform: translate(
+    calc(-50% + var(--mx) * (1 - var(--daylight)) + var(--sx) * var(--daylight) + var(--dx) * var(--scatter)),
+    calc(-50% + var(--my) * (1 - var(--daylight)) + var(--sy) * var(--daylight) + var(--dy) * var(--scatter))
+  );
+}
+@media (forced-colors: active) {
+  .switch-track, .switch-thumb { outline: 1px solid ButtonText; }
+  .switch-icon i { background: ButtonText; }
+}
+@media (prefers-reduced-motion:reduce){
+  .theme-switch,.switch-icon{transition:none}
+}
+
+
+
+.theme-control{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.theme-control .theme-mode{font-size:12px;color:var(--muted);min-width:30px;text-align:right;font-weight:600}
+.theme-switch .theme-toggle{margin:0;width:100%;height:100%;z-index:0}
+.theme-switch .switch-track{z-index:1}
+.theme-control[hidden]{display:none}
+#themeHeader{margin-left:auto;order:2}
+.app>header .header-menu{margin-left:0}
+.settings .theme-control{justify-content:flex-start;margin-bottom:24px}
+@media(min-width:701px){.app>.context .car-switch{max-width:500px;margin:auto}.app>.context{justify-content:center}}
+@media(max-width:700px){.app>#nav{margin:0}#car.car-switch button{font-size:13px;padding:8px 10px}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}
+@media(max-width:440px){.app>header{gap:7px}.menu-trigger{width:44px;padding:0;gap:0}.menu-trigger span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.app>header .brand{gap:7px}.app>header .brand h1{font-size:25px}#themeHeader{gap:5px}}
+@media(max-width:350px){.app>header{left:10px;right:10px;padding-inline:4px}.app>header .brand h1{font-size:23px}#themeHeader .theme-mode{font-size:11px;min-width:26px}}
+@media(prefers-reduced-motion:reduce){.glass-selection{transition:none!important}}
