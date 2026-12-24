@@ -20,7 +20,7 @@ document.head.append(style);
 const THRESHOLD=88;
 let start=null,distance=0,pulling=false,refreshing=false,hideTimer=null;
 const atTop=()=>Math.max(window.scrollY||0,document.scrollingElement?.scrollTop||0)<=1;
-const blocked=()=>refreshing||document.visibilityState==='hidden'||!!document.querySelector('dialog[open]')||typeof user==='undefined'||!user||passwordSetup||busy||window.MyCarUpdates?.dirty();
+const blocked=()=>refreshing||window.MyCarIntro?.active||document.visibilityState==='hidden'||!!document.querySelector('dialog[open]')||typeof user==='undefined'||!user||passwordSetup||busy||window.MyCarUpdates?.dirty();
 const reset=()=>{start=null;distance=0;pulling=false;if(!refreshing){clearTimeout(hideTimer);indicator.hidden=true;delete indicator.dataset.state;}};
 function show(state,message){indicator.dataset.state=state;label.textContent=message;indicator.hidden=false;}
 function nestedScroller(target){for(let el=target;el&&el!==document.body;el=el.parentElement){if(el.scrollHeight>el.clientHeight+2&&/auto|scroll/.test(getComputedStyle(el).overflowY))return true;}return false;}
