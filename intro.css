@@ -1,0 +1,42 @@
+/* MyCar ignition — approved opening preview, isolated from the application UI. */
+#mycar-intro{--intro-bg:#070a06;--intro-center:#151e0e;--intro-tick:#34402b;--intro-glow:#96eb3230;--intro-accent:#96eb32;--intro-muted:#aaa;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+html[data-theme="light"] #mycar-intro{--intro-bg:#f5f5f2;--intro-center:#e4edd8;--intro-tick:#adba9f;--intro-glow:#588c2120;--intro-accent:#588c21;--intro-muted:#646762;color:#1a1a1a}
+#mycar-intro{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,var(--intro-center) 0%,var(--intro-bg) 59%);isolation:isolate;opacity:1;pointer-events:auto}
+#mycar-intro[hidden]{display:none}
+#mycar-intro::before{content:"";position:absolute;inset:0;opacity:.22;background:repeating-linear-gradient(90deg,transparent 0px,transparent 59px,var(--intro-tick) 60px,transparent 61px);mask-image:radial-gradient(ellipse at 50% 43%,#000,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 43%,#000,transparent 70%);pointer-events:none}
+#mycar-intro.leave{transition:opacity .36s cubic-bezier(.4,0,.2,1);opacity:0;pointer-events:none}
+#mycar-intro .ignition{position:relative;width:min(78vw,310px);display:grid;justify-items:center;align-content:center;transform:translateY(-13px)}
+#mycar-intro .dial{--size:min(69vw,270px);position:relative;width:var(--size);height:var(--size);display:grid;place-items:center}
+#mycar-intro .ring{position:absolute;inset:9%;border:1px solid var(--intro-tick);border-radius:50%;opacity:.48;box-shadow:0 0 44px var(--intro-glow),inset 0 0 32px var(--intro-glow)}
+#mycar-intro .ring.inner{inset:19%;opacity:.6;box-shadow:none}
+#mycar-intro-ticks{position:absolute;inset:0;pointer-events:none}
+#mycar-intro .tick{position:absolute;inset:0;transform:rotate(var(--angle));display:flex;justify-content:center;align-items:flex-start}
+#mycar-intro .tick::before{content:"";width:2px;height:8px;border-radius:2px;background:var(--intro-tick);transform:translateY(3px) scaleY(var(--wave-scale,1));transform-origin:50% 100%;opacity:.65;will-change:transform}
+#mycar-intro .tick.major::before{height:15px;width:3px}
+#mycar-intro .tick.on::before{background:var(--intro-accent);opacity:1;box-shadow:0 0 8px var(--intro-glow)}
+#mycar-intro .sweep{position:absolute;inset:5%;border-radius:50%;background:conic-gradient(from 220deg, var(--intro-accent) 0deg, var(--intro-accent) var(--progress,0deg), transparent var(--progress,0deg));mask-image:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));-webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));opacity:.9}
+#mycar-intro .orbit{position:absolute;inset:5%;transform:rotate(var(--rotation,-140deg))}
+#mycar-intro .dot{width:7px;height:7px;background:var(--intro-accent);border-radius:50%;position:absolute;left:calc(50% - 3.5px);top:-2px;box-shadow:0 0 15px var(--intro-accent)}
+#mycar-intro .logo-pad{width:96px;height:96px;display:grid;place-items:center;border-radius:31px;background:var(--intro-bg);box-shadow:0 0 45px var(--intro-glow);opacity:0;transform:scale(.65)}
+#mycar-intro .logo-pad img{width:96px;height:96px;border-radius:25px;display:block}
+#mycar-intro.run .logo-pad{animation:mycarIntroLogoIn .68s .12s cubic-bezier(.2,.8,.2,1) both}
+#mycar-intro .wordmark{font-size:43px;letter-spacing:-2.3px;font-weight:700;line-height:1.1;margin-top:8px;opacity:0;transform:translateY(9px)}
+#mycar-intro .wordmark span{color:var(--intro-accent)}
+#mycar-intro .tagline{color:var(--intro-muted);font-size:14px;margin-top:12px;letter-spacing:.18px;opacity:0;transform:translateY(7px)}
+#mycar-intro.run .wordmark{animation:mycarIntroTextIn .46s .46s both}
+#mycar-intro.run .tagline{animation:mycarIntroTextIn .45s .68s both}
+#mycar-intro.run .dial{animation:mycarIntroDialIn .4s ease both}
+@keyframes mycarIntroLogoIn{0%{opacity:0;transform:scale(.65);filter:brightness(.7)}70%{opacity:1;transform:scale(1.05);filter:brightness(1.08)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+@keyframes mycarIntroTextIn{to{opacity:1;transform:translateY(0)}}
+@keyframes mycarIntroDialIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+#mycar-intro.ready .ring{animation:mycarIntroPulse .4s ease-out both}
+@keyframes mycarIntroPulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.075);opacity:0}}
+#mycar-intro.leave .ignition{transition:transform .36s ease,opacity .36s;transform:translateY(-13px) scale(1.045);opacity:0}
+#mycar-intro .skip{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;color:var(--intro-muted);background:transparent;border:0;border-radius:999px;padding:10px 12px;font-size:13px;opacity:.8}
+.mycar-intro-handoff{position:fixed;z-index:2001;pointer-events:none;object-fit:contain;will-change:transform;transform-origin:top left;box-shadow:0 0 20px var(--intro-glow)}
+
+.mycar-intro-handoff{object-fit:contain;will-change:transform;transform-origin:top left;box-shadow:none}
+#mycar-intro .skip:focus-visible{outline:2px solid var(--intro-accent);outline-offset:3px}
+#mycar-intro .skip{touch-action:manipulation}
+#mycar-intro .tagline{line-height:1.45;text-align:center}
+@media(prefers-reduced-motion:reduce){#mycar-intro *,#mycar-intro *::before,#mycar-intro,#mycar-intro .ignition{animation:none!important;transition:none!important}}
